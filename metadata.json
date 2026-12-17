@@ -1,0 +1,6 @@
+{
+  "name": "Scheme Finder",
+  "description": "Bilingual Tamil Nadu and Central government scheme eligibility finder, document checklist, saved tracker, editable layered SVG poster studio, and admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

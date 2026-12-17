@@ -1,0 +1,73 @@
+SCHEME FINDER - முதலில் இதை படிக்கவும் (Windows)
+================================================
+
+இந்த ZIP-ல் Scheme Finder-க்கு இரண்டு பதிப்புகள் உள்ளன:
+1) standalone-flask  -> முதலில் இதையே இயக்கவும். Python மட்டும் போதும்; Node.js தேவையில்லை.
+2) React + Vite      -> package.json இருக்கும் project root. இது Jet Admin backend/workflow configuration தேவைப்படும்.
+
+மேலும் scheme/ என்ற folder Internship Portal (வேறு project). Scheme Finder-ஐ இயக்க இதைத் திறக்க வேண்டாம்.
+
+A. தேவையான software
+-------------------
+1. Python 3.10 அல்லது அதற்கு மேல்: https://www.python.org/downloads/
+   Install செய்யும்போது "Add Python to PATH" என்பதை tick செய்யவும்.
+2. Visual Studio Code: https://code.visualstudio.com/
+3. VS Code Extensions பகுதியில் Python (Microsoft) மற்றும் Pylance (Microsoft) install செய்யவும்.
+
+B. Scheme Finder-ஐ இயக்குவது
+----------------------------
+1. ZIP-ஐ Extract All செய்து ஒரு folder-ல் வைக்கவும்.
+2. VS Code -> File -> Open Folder -> SchemeFinder/standalone-flask folder-ஐத் தேர்வு செய்யவும்.
+3. Terminal -> New Terminal திறக்கவும்.
+4. கீழே உள்ள commands-ஐ ஒவ்வொன்றாக இயக்கவும்:
+
+   py --version
+   py -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install --upgrade pip
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   copy .env.example .env
+
+5. .env file-ஐ VS Code-ல் திறந்து ADMIN_PASSWORD-க்கு நீங்களே வலுவான password அமைக்கவும்.
+   SECRET_KEY-ஐயும் நீளமான random value-ஆக மாற்றவும். .env file-ஐ யாரிடமும் share செய்ய வேண்டாம்.
+6. Run செய்ய:
+
+   .\.venv\Scripts\python.exe app.py
+
+7. Chrome-ல் இந்த address திறக்கவும்:
+
+   http://127.0.0.1:5000
+
+8. நிறுத்த Terminal-ல் Ctrl + C அழுத்தவும்.
+
+C. Admin page
+-------------
+http://127.0.0.1:5000/admin/login
+.env file-ல் வைத்த ADMIN_PASSWORD-ஐ பயன்படுத்தவும்.
+
+D. பொதுவான பிழைகள்
+------------------
+- 'py' not recognized: Python install செய்து, Add Python to PATH tick செய்து, VS Code-ஐ close/reopen செய்யவும்.
+- 'No module named flask': மேலே உள்ள pip install command-ஐ மீண்டும் இயக்கவும்.
+- Port 5000 already in use: ஏற்கனவே ஓடும் server-ஐ Ctrl+C மூலம் நிறுத்தவும்.
+- .env file not found: copy .env.example .env command-ஐ இயக்கவும்.
+- Browser page open ஆகவில்லை: terminal-ல் Running on http://127.0.0.1:5000 என்று வருகிறதா பார்க்கவும்.
+
+E. Project-ல் உள்ள code
+-----------------------
+- app.py             : Flask app, pages, routes, admin login
+- eligibility.py     : வயது/வருமானம்/மாநிலம் போன்ற eligibility rules
+- scheme_form.py     : புதிய scheme form validation
+- schemes_store.py   : schemes.json data read/write
+- security.py        : CSRF protection, login attempt limit, safe redirect
+- i18n.py            : Tamil / English text
+- templates/         : HTML pages
+- static/            : CSS, JavaScript
+- data/schemes.json  : 17 sample scheme records
+- tests/             : automated tests
+
+முக்கியம்: schemes.json-ல் உள்ளவை sample data. உண்மையான அரசு திட்ட விவரங்களை அதிகாரப்பூர்வ இணையதளத்தில் சரிபார்க்கவும்.
+
+F. எது தேவையில்லை?
+------------------
+இந்த standalone Flask version-ஐ இயக்க Node.js, npm, React, MySQL அல்லது AWS install செய்யத் தேவையில்லை.
+React version-ஐ இயக்க Node.js LTS + npm தேவை; மேலும் Jet backend/workflow configuration தனியாக அமைக்க வேண்டும்.

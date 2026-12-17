@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scheme Finder — Tamil Nadu and Central Schemes</title>
+    <meta
+      name="description"
+      content="Bilingual Tamil Nadu and Central government scheme eligibility finder, document checklist, saved tracker, editable layered SVG poster studio, and admin dashboard."
+    />
+    <meta property="og:title" content="Scheme Finder — Tamil Nadu and Central Schemes" />
+    <meta
+      property="og:description"
+      content="Check Tamil Nadu and Central government welfare schemes you qualify for, view exact reasons and document checklists, and edit awareness posters."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('sf_theme');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+          var lang = localStorage.getItem('sf_lang');
+          if (lang === 'ta') document.documentElement.lang = 'ta';
+          var backdrop = localStorage.getItem('sf_backdrop');
+          if (backdrop === 'teal' || backdrop === 'sand' || backdrop === 'sage' || backdrop === 'lapis') {
+            document.documentElement.setAttribute('data-backdrop', backdrop);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#e3f2ee] text-slate-900 antialiased dark:bg-[#07181c] dark:text-slate-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,480 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private authenticated user profile document. Never publicly readable or listable.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified user email address (PII)."
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional HTTPS avatar URL."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["citizen"],
+          "description": "Fixed non-privileged role on user profile. Admin status lives in /admins."
+        },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["en", "ta"],
+          "description": "Preferred UI language."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "photoURL", "role", "preferredLang", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted allowlist entry granting admin privileges for managing government schemes.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Email address of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrator role marker."
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who added this record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "role", "grantedBy", "createdAt"]
+    },
+    "CitizenProfile": {
+      "title": "CitizenProfile",
+      "description": "Saved personal eligibility inputs for a signed-in citizen.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Applicant age in years (0 to 120)."
+        },
+        "income": {
+          "type": "number",
+          "description": "Annual family income in INR (0 to 100000000)."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["female", "male", "transgender"],
+          "description": "Applicant gender."
+        },
+        "occupation": {
+          "type": "string",
+          "enum": [
+            "student",
+            "farmer",
+            "salaried",
+            "self_employed",
+            "homemaker",
+            "daily_wage",
+            "unemployed",
+            "retired"
+          ],
+          "description": "Applicant occupation category."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["OC", "BC", "MBC/DNC", "SC", "ST"],
+          "description": "Social/community category."
+        },
+        "state": {
+          "type": "string",
+          "enum": ["Tamil Nadu", "Other"],
+          "description": "State of residence."
+        },
+        "documents": {
+          "type": "array",
+          "description": "Bounded list (max 15) of document IDs currently held by the citizen."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial profile save."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["userId", "age", "income", "gender", "occupation", "category", "state", "documents", "createdAt", "updatedAt"]
+    },
+    "SchemeBookmark": {
+      "title": "SchemeBookmark",
+      "description": "Saved scheme bookmark and personal application tracker status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "schemeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced scheme slug/document ID."
+        },
+        "schemeNameEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Snapshot of scheme English title."
+        },
+        "schemeNameTa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Snapshot of scheme Tamil title."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["bookmarked", "preparing", "applied", "approved"],
+          "description": "Application tracking state. Approved is terminal for non-admins."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600,
+          "description": "Optional personal reminder note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when bookmarked."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": ["userId", "schemeId", "schemeNameEn", "schemeNameTa", "status", "note", "createdAt", "updatedAt"]
+    },
+    "PosterDraft": {
+      "title": "PosterDraft",
+      "description": "Saved editable layered SVG poster generated in the studio or imported by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Poster draft title."
+        },
+        "schemeId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Optional linked scheme ID."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9"],
+          "description": "Poster aspect ratio."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["ai", "template", "upload"],
+          "description": "How the SVG graphic originated."
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500,
+          "description": "Prompt used for generation, if any."
+        },
+        "svgContent": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 350000,
+          "description": "Sanitized SVG markup stored for re-editing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when draft was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when draft was updated."
+        }
+      },
+      "required": ["userId", "title", "schemeId", "aspectRatio", "source", "prompt", "svgContent", "createdAt", "updatedAt"]
+    },
+    "Scheme": {
+      "title": "Scheme",
+      "description": "Public government welfare scheme with bilingual copy and deterministic eligibility rules.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier matching document ID."
+        },
+        "nameEn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180,
+          "description": "Official scheme name in English."
+        },
+        "nameTa": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240,
+          "description": "Official scheme name in Tamil."
+        },
+        "summaryEn": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Concise scheme summary in English."
+        },
+        "summaryTa": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 800,
+          "description": "Concise scheme summary in Tamil."
+        },
+        "benefitEn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180,
+          "description": "Headline benefit in English."
+        },
+        "benefitTa": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240,
+          "description": "Headline benefit in Tamil."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["state", "central"],
+          "description": "Government level (Tamil Nadu state or Central)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Education", "Health", "Agriculture", "Housing", "Pension", "Women", "Business"],
+          "description": "Primary welfare sector."
+        },
+        "departmentEn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180,
+          "description": "Implementing department in English."
+        },
+        "departmentTa": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240,
+          "description": "Implementing department in Tamil."
+        },
+        "minAge": {
+          "type": "integer",
+          "description": "Minimum eligible age (0 to 120)."
+        },
+        "maxAge": {
+          "type": "integer",
+          "description": "Maximum eligible age (0 to 120)."
+        },
+        "maxIncome": {
+          "type": "number",
+          "description": "Maximum annual family income in INR (0 to 100000000)."
+        },
+        "genders": {
+          "type": "array",
+          "description": "Allowed gender values (empty means all; max 3)."
+        },
+        "occupations": {
+          "type": "array",
+          "description": "Allowed occupation values (empty means all; max 8)."
+        },
+        "communities": {
+          "type": "array",
+          "description": "Allowed community category values (empty means all; max 5)."
+        },
+        "stateRequirement": {
+          "type": "string",
+          "enum": ["any", "Tamil Nadu"],
+          "description": "Residency state requirement."
+        },
+        "requiredDocs": {
+          "type": "array",
+          "description": "Bounded list (max 12) of required document IDs."
+        },
+        "stepsEn": {
+          "type": "array",
+          "description": "Bounded list (max 10) of application steps in English."
+        },
+        "stepsTa": {
+          "type": "array",
+          "description": "Bounded list (max 10) of application steps in Tamil."
+        },
+        "officialUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 400,
+          "pattern": "^https://.*$",
+          "description": "Official HTTPS portal URL."
+        },
+        "helpline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Official toll-free or department helpline."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether visible in the public Scheme Finder."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who created the scheme."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when scheme was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when scheme was last updated."
+        }
+      },
+      "required": [
+        "slug",
+        "nameEn",
+        "nameTa",
+        "summaryEn",
+        "summaryTa",
+        "benefitEn",
+        "benefitTa",
+        "level",
+        "category",
+        "departmentEn",
+        "departmentTa",
+        "minAge",
+        "maxAge",
+        "maxIncome",
+        "genders",
+        "occupations",
+        "communities",
+        "stateRequirement",
+        "requiredDocs",
+        "stepsEn",
+        "stepsTa",
+        "officialUrl",
+        "helpline",
+        "published",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/schemes/{schemeId}": {
+      "schema": { "$ref": "#/entities/Scheme" },
+      "description": "Publicly readable published government welfare schemes; writable only by admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role allowlist keyed by Firebase Auth UID."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account records containing PII, strictly scoped to owner or admin get."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CitizenProfile" },
+      "description": "Owner-only saved eligibility checker profiles."
+    },
+    "/users/{userId}/bookmarks/{schemeId}": {
+      "schema": { "$ref": "#/entities/SchemeBookmark" },
+      "description": "Owner-only bookmarked schemes and application status tracker."
+    },
+    "/users/{userId}/posters/{posterId}": {
+      "schema": { "$ref": "#/entities/PosterDraft" },
+      "description": "Owner-only saved editable layered SVG poster drafts."
+    }
+  }
+}

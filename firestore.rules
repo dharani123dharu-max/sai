@@ -1,0 +1,377 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'dharani123dharu@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function hasParentUser(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isStringBetween(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function allowedDocuments() {
+      return [
+        'aadhaar',
+        'income_cert',
+        'community_cert',
+        'ration_card',
+        'bank_passbook',
+        'bonafide',
+        'land_patta',
+        'age_proof',
+        'pan_card',
+        'disability_cert'
+      ];
+    }
+
+    function allowedGenders() {
+      return ['female', 'male', 'transgender'];
+    }
+
+    function allowedOccupations() {
+      return [
+        'student',
+        'farmer',
+        'salaried',
+        'self_employed',
+        'homemaker',
+        'daily_wage',
+        'unemployed',
+        'retired'
+      ];
+    }
+
+    function allowedCommunities() {
+      return ['OC', 'BC', 'MBC/DNC', 'SC', 'ST'];
+    }
+
+    function allowedCategories() {
+      return ['Education', 'Health', 'Agriculture', 'Housing', 'Pension', 'Women', 'Business'];
+    }
+
+    function allowedAspectRatios() {
+      return ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9'];
+    }
+
+    function isValidStringList(arr, maxItems, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= maxItemLen));
+    }
+
+    // --- Validation Blueprints (never call existing() or diff() here) ---
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'photoURL', 'role', 'preferredLang', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'preferredLang', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isStringBetween(data.displayName, 0, 120)
+        && isStringBetween(data.email, 3, 254)
+        && isStringBetween(data.photoURL, 0, 500)
+        && (data.photoURL.size() == 0 || data.photoURL.matches('^https://.*$'))
+        && data.role == 'citizen'
+        && data.preferredLang in ['en', 'ta']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'grantedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == adminUid
+        && isStringBetween(data.email, 3, 254)
+        && data.role == 'admin'
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCitizenProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'age', 'income', 'gender', 'occupation', 'category', 'state', 'documents', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'age', 'income', 'gender', 'occupation', 'category', 'state', 'documents', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.age is int
+        && data.age >= 0
+        && data.age <= 120
+        && (data.income is int || data.income is float)
+        && data.income >= 0
+        && data.income <= 100000000
+        && data.gender in allowedGenders()
+        && data.occupation in allowedOccupations()
+        && data.category in allowedCommunities()
+        && data.state in ['Tamil Nadu', 'Other']
+        && data.documents is list
+        && data.documents.size() <= 15
+        && data.documents.hasOnly(allowedDocuments())
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSchemeBookmark(data, userId, schemeId) {
+      return data.keys().hasAll(['userId', 'schemeId', 'schemeNameEn', 'schemeNameTa', 'status', 'note', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'schemeId', 'schemeNameEn', 'schemeNameTa', 'status', 'note', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && isValidId(data.schemeId)
+        && data.schemeId == schemeId
+        && isStringBetween(data.schemeNameEn, 1, 180)
+        && isStringBetween(data.schemeNameTa, 1, 240)
+        && data.status in ['bookmarked', 'preparing', 'applied', 'approved']
+        && isStringBetween(data.note, 0, 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPosterDraft(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'schemeId', 'aspectRatio', 'source', 'prompt', 'svgContent', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'schemeId', 'aspectRatio', 'source', 'prompt', 'svgContent', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && isStringBetween(data.title, 1, 160)
+        && isStringBetween(data.schemeId, 0, 128)
+        && data.schemeId.matches('^[a-zA-Z0-9_-]*$')
+        && data.aspectRatio in allowedAspectRatios()
+        && data.source in ['ai', 'template', 'upload']
+        && isStringBetween(data.prompt, 0, 1500)
+        && isStringBetween(data.svgContent, 20, 350000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScheme(data, schemeId) {
+      return data.keys().hasAll([
+          'slug', 'nameEn', 'nameTa', 'summaryEn', 'summaryTa', 'benefitEn', 'benefitTa',
+          'level', 'category', 'departmentEn', 'departmentTa',
+          'minAge', 'maxAge', 'maxIncome', 'genders', 'occupations', 'communities',
+          'stateRequirement', 'requiredDocs', 'stepsEn', 'stepsTa',
+          'officialUrl', 'helpline', 'published', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'nameEn', 'nameTa', 'summaryEn', 'summaryTa', 'benefitEn', 'benefitTa',
+          'level', 'category', 'departmentEn', 'departmentTa',
+          'minAge', 'maxAge', 'maxIncome', 'genders', 'occupations', 'communities',
+          'stateRequirement', 'requiredDocs', 'stepsEn', 'stepsTa',
+          'officialUrl', 'helpline', 'published', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.slug)
+        && data.slug.size() >= 2
+        && data.slug == schemeId
+        && isStringBetween(data.nameEn, 2, 180)
+        && isStringBetween(data.nameTa, 2, 240)
+        && isStringBetween(data.summaryEn, 10, 600)
+        && isStringBetween(data.summaryTa, 10, 800)
+        && isStringBetween(data.benefitEn, 2, 180)
+        && isStringBetween(data.benefitTa, 2, 240)
+        && data.level in ['state', 'central']
+        && data.category in allowedCategories()
+        && isStringBetween(data.departmentEn, 2, 180)
+        && isStringBetween(data.departmentTa, 2, 240)
+        && data.minAge is int && data.minAge >= 0 && data.minAge <= 120
+        && data.maxAge is int && data.maxAge >= data.minAge && data.maxAge <= 120
+        && (data.maxIncome is int || data.maxIncome is float) && data.maxIncome >= 0 && data.maxIncome <= 100000000
+        && data.genders is list && data.genders.size() <= 3 && data.genders.hasOnly(allowedGenders())
+        && data.occupations is list && data.occupations.size() <= 8 && data.occupations.hasOnly(allowedOccupations())
+        && data.communities is list && data.communities.size() <= 5 && data.communities.hasOnly(allowedCommunities())
+        && data.stateRequirement in ['any', 'Tamil Nadu']
+        && data.requiredDocs is list && data.requiredDocs.size() <= 12 && data.requiredDocs.hasOnly(allowedDocuments())
+        && isValidStringList(data.stepsEn, 10, 300)
+        && isValidStringList(data.stepsTa, 10, 400)
+        && isStringBetween(data.officialUrl, 8, 400)
+        && data.officialUrl.matches('^https://.*$')
+        && isStringBetween(data.helpline, 0, 80)
+        && data.published is bool
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /schemes ---
+    match /schemes/{schemeId} {
+      allow get: if isValidId(schemeId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isVerified()
+        && isValidId(schemeId)
+        && isValidScheme(incoming(), schemeId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidScheme(incoming(), schemeId)
+        && isVerified()
+        && isValidId(schemeId)
+        && incoming().slug == existing().slug
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nameEn', 'nameTa', 'summaryEn', 'summaryTa', 'benefitEn', 'benefitTa',
+          'level', 'category', 'departmentEn', 'departmentTa',
+          'minAge', 'maxAge', 'maxIncome', 'genders', 'occupations', 'communities',
+          'stateRequirement', 'requiredDocs', 'stepsEn', 'stepsTa',
+          'officialUrl', 'helpline', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerified() && isValidId(schemeId) && isAdmin();
+    }
+
+    // --- Collection: /admins ---
+    match /admins/{adminUid} {
+      allow get: if isVerified() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isVerified() && resource.data.role == 'admin' && isAdmin();
+      allow create: if isVerified()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming(), adminUid)
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(adminUid) && request.auth.uid != adminUid && isAdmin();
+    }
+
+    // --- Collection: /users ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidUserAccount(incoming(), userId)
+        && isOwner(userId)
+        && isValidId(userId)
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'preferredLang', 'updatedAt'])
+        );
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- Subcollection: /users/{userId}/profiles ---
+      match /profiles/{profileId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(profileId) && hasParentUser(userId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid && hasParentUser(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(profileId)
+          && isValidCitizenProfile(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentUser(userId);
+        allow update: if isValidCitizenProfile(incoming(), userId)
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(profileId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['age', 'income', 'gender', 'occupation', 'category', 'state', 'documents', 'updatedAt'])
+          )
+          && hasParentUser(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(profileId) && hasParentUser(userId);
+      }
+
+      // --- Subcollection: /users/{userId}/bookmarks ---
+      match /bookmarks/{schemeId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(schemeId) && hasParentUser(userId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid && hasParentUser(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(schemeId)
+          && isValidSchemeBookmark(incoming(), userId, schemeId)
+          && incoming().status == 'bookmarked'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentUser(userId);
+        allow update: if isValidSchemeBookmark(incoming(), userId, schemeId)
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(schemeId)
+          && incoming().userId == existing().userId
+          && incoming().schemeId == existing().schemeId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (existing().status != 'approved' || incoming().status == 'approved' || isAdmin())
+          && (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note', 'schemeNameEn', 'schemeNameTa', 'updatedAt'])
+          )
+          && hasParentUser(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(schemeId) && hasParentUser(userId);
+      }
+
+      // --- Subcollection: /users/{userId}/posters ---
+      match /posters/{posterId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(posterId) && hasParentUser(userId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid && hasParentUser(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(posterId)
+          && isValidPosterDraft(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentUser(userId);
+        allow update: if isValidPosterDraft(incoming(), userId)
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(posterId)
+          && incoming().userId == existing().userId
+          && incoming().source == existing().source
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'schemeId', 'aspectRatio', 'prompt', 'svgContent', 'updatedAt'])
+          )
+          && hasParentUser(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(posterId) && hasParentUser(userId);
+      }
+    }
+  }
+}

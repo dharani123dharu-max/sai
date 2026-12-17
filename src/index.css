@@ -1,0 +1,222 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", "Noto Sans Tamil", ui-serif, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  html[lang="ta"],
+  html[lang="ta"] .font-display {
+    font-family: "Noto Sans Tamil", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: #2dd4bf;
+  }
+}
+
+.svg-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.svg-stage g[data-sf-selected="true"] {
+  outline: 1.5px dashed #0f766e;
+  outline-offset: 2px;
+}
+
+.dark .svg-stage g[data-sf-selected="true"] {
+  outline-color: #2dd4bf;
+}
+
+.svg-stage text {
+  cursor: pointer;
+}
+
+.svg-checkerboard {
+  background-color: #f1f5f9;
+  background-image:
+    linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+    linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.dark .svg-checkerboard {
+  background-color: #0f172a;
+  background-image:
+    linear-gradient(45deg, #1e293b 25%, transparent 25%),
+    linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1e293b 75%),
+    linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+}
+
+:root,
+:root[data-backdrop="teal"] {
+  --sf-canvas-bg: #e3f2ee;
+  --sf-canvas-image:
+    radial-gradient(62rem 38rem at 8% -4%, rgba(13, 148, 136, 0.24), transparent 62%),
+    radial-gradient(54rem 34rem at 94% 4%, rgba(217, 119, 6, 0.16), transparent 58%),
+    radial-gradient(58rem 40rem at 52% 96%, rgba(16, 185, 129, 0.15), transparent 64%),
+    linear-gradient(180deg, #dff0ec 0%, #f1efe7 48%, #e4f1ed 100%);
+  --sf-hero-image:
+    radial-gradient(rgba(15, 118, 110, 0.15) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(15, 118, 110, 0.14) 0%, rgba(255, 255, 255, 0.56) 52%, rgba(217, 119, 6, 0.12) 100%);
+}
+
+:root[data-backdrop="sand"] {
+  --sf-canvas-bg: #f4eadb;
+  --sf-canvas-image:
+    radial-gradient(60rem 36rem at 10% -4%, rgba(217, 119, 6, 0.22), transparent 60%),
+    radial-gradient(52rem 34rem at 92% 6%, rgba(180, 83, 9, 0.15), transparent 58%),
+    radial-gradient(56rem 38rem at 48% 96%, rgba(15, 118, 110, 0.13), transparent 64%),
+    linear-gradient(180deg, #f5e9d7 0%, #f7f1e7 50%, #efe6d8 100%);
+  --sf-hero-image:
+    radial-gradient(rgba(146, 64, 14, 0.14) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(217, 119, 6, 0.14) 0%, rgba(255, 253, 248, 0.58) 54%, rgba(15, 118, 110, 0.10) 100%);
+}
+
+:root[data-backdrop="sage"] {
+  --sf-canvas-bg: #e4f1e6;
+  --sf-canvas-image:
+    radial-gradient(60rem 36rem at 8% -4%, rgba(22, 163, 74, 0.20), transparent 62%),
+    radial-gradient(52rem 34rem at 92% 4%, rgba(202, 138, 4, 0.16), transparent 58%),
+    radial-gradient(56rem 38rem at 52% 96%, rgba(13, 148, 136, 0.14), transparent 64%),
+    linear-gradient(180deg, #e1f0e3 0%, #f1f2e9 50%, #e4efe6 100%);
+  --sf-hero-image:
+    radial-gradient(rgba(21, 128, 61, 0.14) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(22, 163, 74, 0.13) 0%, rgba(255, 255, 255, 0.56) 54%, rgba(202, 138, 4, 0.11) 100%);
+}
+
+:root[data-backdrop="lapis"] {
+  --sf-canvas-bg: #e3ecf8;
+  --sf-canvas-image:
+    radial-gradient(60rem 36rem at 10% -4%, rgba(37, 99, 235, 0.19), transparent 62%),
+    radial-gradient(52rem 34rem at 92% 6%, rgba(13, 148, 136, 0.16), transparent 58%),
+    radial-gradient(56rem 38rem at 50% 96%, rgba(29, 78, 216, 0.12), transparent 64%),
+    linear-gradient(180deg, #dfe9f7 0%, #edf1f7 50%, #e3edf6 100%);
+  --sf-hero-image:
+    radial-gradient(rgba(30, 58, 138, 0.14) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(37, 99, 235, 0.12) 0%, rgba(255, 255, 255, 0.58) 54%, rgba(13, 148, 136, 0.11) 100%);
+}
+
+:root.dark,
+:root.dark[data-backdrop="teal"] {
+  --sf-canvas-bg: #07181c;
+  --sf-canvas-image:
+    radial-gradient(60rem 36rem at 8% -6%, rgba(20, 184, 166, 0.22), transparent 60%),
+    radial-gradient(52rem 32rem at 94% 2%, rgba(217, 119, 6, 0.13), transparent 56%),
+    radial-gradient(56rem 38rem at 52% 98%, rgba(15, 118, 110, 0.18), transparent 64%),
+    linear-gradient(180deg, #06181c 0%, #091520 52%, #07181b 100%);
+  --sf-hero-image:
+    radial-gradient(rgba(45, 212, 191, 0.13) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(15, 118, 110, 0.26) 0%, rgba(9, 21, 32, 0.62) 55%, rgba(180, 83, 9, 0.14) 100%);
+}
+
+:root.dark[data-backdrop="sand"] {
+  --sf-canvas-bg: #17120c;
+  --sf-canvas-image:
+    radial-gradient(60rem 36rem at 8% -6%, rgba(217, 119, 6, 0.22), transparent 60%),
+    radial-gradient(52rem 32rem at 94% 2%, rgba(180, 83, 9, 0.16), transparent 56%),
+    radial-gradient(56rem 38rem at 50% 98%, rgba(15, 118, 110, 0.12), transparent 64%),
+    linear-gradient(180deg, #19130c 0%, #141216 52%, #18130e 100%);
+  --sf-hero-image:
+    radial-gradient(rgba(251, 191, 36, 0.12) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(180, 83, 9, 0.24) 0%, rgba(20, 18, 22, 0.62) 55%, rgba(15, 118, 110, 0.14) 100%);
+}
+
+:root.dark[data-backdrop="sage"] {
+  --sf-canvas-bg: #08170f;
+  --sf-canvas-image:
+    radial-gradient(60rem 36rem at 8% -6%, rgba(34, 197, 94, 0.19), transparent 60%),
+    radial-gradient(52rem 32rem at 94% 2%, rgba(202, 138, 4, 0.13), transparent 56%),
+    radial-gradient(56rem 38rem at 50% 98%, rgba(13, 148, 136, 0.15), transparent 64%),
+    linear-gradient(180deg, #08180f 0%, #0b1614 52%, #081710 100%);
+  --sf-hero-image:
+    radial-gradient(rgba(74, 222, 128, 0.12) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(21, 128, 61, 0.24) 0%, rgba(11, 22, 20, 0.62) 55%, rgba(202, 138, 4, 0.12) 100%);
+}
+
+:root.dark[data-backdrop="lapis"] {
+  --sf-canvas-bg: #081224;
+  --sf-canvas-image:
+    radial-gradient(60rem 36rem at 8% -6%, rgba(59, 130, 246, 0.22), transparent 60%),
+    radial-gradient(52rem 32rem at 94% 2%, rgba(20, 184, 166, 0.15), transparent 56%),
+    radial-gradient(56rem 38rem at 50% 98%, rgba(30, 64, 175, 0.18), transparent 64%),
+    linear-gradient(180deg, #081326 0%, #0a1421 52%, #081323 100%);
+  --sf-hero-image:
+    radial-gradient(rgba(96, 165, 250, 0.13) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(30, 64, 175, 0.25) 0%, rgba(10, 20, 33, 0.62) 55%, rgba(13, 148, 136, 0.14) 100%);
+}
+
+.civic-canvas {
+  background-color: var(--sf-canvas-bg);
+  background-image: var(--sf-canvas-image);
+  background-repeat: no-repeat;
+}
+
+.civic-hero-band {
+  background-image: var(--sf-hero-image);
+  background-size: 20px 20px, 100% 100%;
+}
+
+.civic-dot-field {
+  background-image: radial-gradient(rgba(15, 118, 110, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .civic-dot-field {
+  background-image: radial-gradient(rgba(45, 212, 191, 0.11) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  html,
+  body,
+  .civic-canvas,
+  .civic-hero-band,
+  .civic-dot-field {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    font-size: 12px;
+  }
+}

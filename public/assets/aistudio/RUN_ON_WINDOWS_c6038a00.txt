@@ -1,0 +1,61 @@
+SCHEME FINDER - WINDOWS RUNNING GUIDE
+====================================
+
+IMPORTANT: The main application in this ZIP is the React + Vite + TypeScript Scheme Finder.
+The folders scheme/ and standalone-flask/ are separate Flask copies; they are NOT used to run the main React website.
+
+REQUIREMENTS
+------------
+1. Install Node.js LTS (includes npm) from https://nodejs.org/
+2. Extract this ZIP to a simple folder, for example: C:\\SchemeFinder
+3. Open that folder in VS Code.
+
+RUN THE WEBSITE
+---------------
+Option A - VS Code terminal:
+1. Open Terminal > New Terminal.
+2. Confirm the terminal is in the folder containing package.json.
+3. Run these commands one at a time:
+
+   npm install
+   npm run dev
+
+4. Wait until Vite prints a Local URL, usually http://localhost:5173/.
+5. Ctrl+click the URL or copy it into Chrome.
+
+Option B - Windows CMD:
+1. Open CMD.
+2. Change to the extracted project folder, for example:
+
+   cd /d C:\\SchemeFinder
+   npm install
+   npm run dev
+
+CHECK THE PROJECT
+-----------------
+Run a production TypeScript/build check:
+
+   npm run build
+
+Run lint:
+
+   npm run lint
+
+STOP THE SERVER
+---------------
+Click the terminal and press Ctrl+C.
+
+IF YOU SEE AN ERROR
+-------------------
+- 'npm' is not recognized: install Node.js LTS, close and reopen VS Code/CMD.
+- 'package.json not found': use cd to enter the folder that directly contains package.json.
+- Dependency/network errors: check internet access, then run npm install again.
+- Port 5173 is busy: Vite may offer another Local URL; open the URL it prints.
+- Build/type errors: copy the complete terminal output from the first error onward and send it for a targeted code fix.
+
+BACKEND NOTE
+------------
+The React frontend uses the Jet Admin SDK and the configured Jet workflow/database in src/lib/jet.ts.
+The public finder and admin dashboard need that Jet backend to be configured and reachable.
+Starting Vite alone does not create or configure the Jet workflow, collection, or admin account.
+Do not publish private admin credentials or secret API tokens in screenshots.
